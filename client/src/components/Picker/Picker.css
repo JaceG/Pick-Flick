@@ -1,0 +1,114 @@
+.picker__question {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: calc(var(--stage) * 0.4845);
+	max-width: 100%;
+	height: calc(var(--stage) * 0.263);
+	margin: 0 auto;
+	padding: 0 16px;
+	color: var(--plum);
+	text-align: center;
+	text-wrap: balance;
+}
+
+.picker__question p {
+	color: var(--rose);
+	font-weight: 500;
+}
+
+.picker__seats {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 7px;
+	max-width: 600px;
+	margin: 24px auto 0;
+	padding: 0 20px;
+}
+
+.seat-row {
+	display: contents;
+}
+
+/* 19 genres leave one seat over: put it in the middle */
+.seat-row:last-child .seat:last-child {
+	grid-column: 2;
+}
+
+.picker__controls {
+	--accent: var(--gold);
+	display: grid;
+	gap: 16px;
+	max-width: 600px;
+	margin: 24px auto 0;
+	padding: 0 20px 24px;
+	color: var(--on-crimson);
+}
+
+.picker__controls .button {
+	margin-top: 12px;
+}
+
+@media (min-width: 1100px) {
+	.picker {
+		--spare: calc((var(--stage) * 0.263 - 434px) / 2);
+		display: grid;
+		grid-template-rows: calc(var(--stage) * 0.263) auto;
+		justify-items: center;
+	}
+
+	.picker__question {
+		grid-area: 1 / 1;
+		justify-content: flex-start;
+		padding-top: calc(var(--spare) + 28px);
+	}
+
+	.picker__question p {
+		font-size: 20px;
+	}
+
+	.picker__controls {
+		--accent: var(--crimson);
+		grid-area: 1 / 1;
+		align-self: start;
+		grid-template-columns: 300px 300px;
+		gap: 24px 80px;
+		max-width: none;
+		margin: calc(var(--spare) + 166px) 0 0;
+		padding: 0;
+		color: var(--plum);
+	}
+
+	.picker__controls .button {
+		grid-column: 1 / -1;
+		justify-self: center;
+		margin-top: 8px;
+	}
+
+	.picker__seats {
+		--seat: min(12.36vw, 178px);
+		grid-row: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+		max-width: none;
+		margin: 58px 0 0;
+		padding: 0 0 24px;
+	}
+
+	.seat-row {
+		display: flex;
+		gap: 14px;
+	}
+
+	.seat-row--aisle .seat:nth-child(4) {
+		margin-left: 70px;
+	}
+
+	.seat-row:last-child {
+		margin-top: 4px;
+	}
+}

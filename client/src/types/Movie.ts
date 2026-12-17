@@ -1,3 +1,14 @@
+export interface StreamingOption {
+	link: string;
+	service: {
+		name?: string; // Missing on movies saved before names were stored
+		imageSet?: {
+			lightThemeImage?: string;
+			darkThemeImage?: string;
+		};
+	};
+}
+
 export interface Movie {
 	movieId: string;
 	title: string;
@@ -9,22 +20,12 @@ export interface Movie {
 	cast?: string[];
 	directors?: string[];
 	producers?: string[];
-	streaming?: {
-		link: string;
-		service: {
-			imageSet: {
-				lightThemeImage: string;
-				darkThemeImage: string;
-			};
-		};
-	}[];
+	streaming?: StreamingOption[];
 }
 
-// Minimal type for watched movies
-export interface WatchedMovie {
-	id: string;
-	title: string;
-	poster: string;
-	year: string;
-	movieId?: string;
+// A movie as returned by the random picker, before it is saved
+export interface PickedMovie extends Omit<Movie, 'movieId'> {
+	imdbId: string;
+	language: string;
+	backdrop?: string | null;
 }

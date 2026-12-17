@@ -1,0 +1,30 @@
+.lobby.movie-list {
+	padding-inline: 0;
+	color: var(--cream);
+}
+
+.movie-list > h1,
+.movie-list > p,
+.movie-list > ul {
+	width: min(1280px, 100% - 40px);
+	margin-inline: auto;
+}
+
+.movie-list > ul {
+	display: grid;
+	gap: 18px;
+	margin-top: 18px;
+	padding-bottom: 48px;
+}
+
+@media (min-width: 700px) {
+	.movie-list > ul {
+		grid-template-columns: repeat(auto-fill, minmax(min(540px, 100%), 1fr));
+		gap: 36px 40px;
+		margin-top: 32px;
+	}
+
+	.movie-list > .movie-list--compact {
+		grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+	}
+}

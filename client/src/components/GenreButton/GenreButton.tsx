@@ -1,34 +1,39 @@
 import React from 'react';
 import './GenreButton.css';
 
-// Props interface defining the structure of the genre button component
 interface GenreButtonProps {
-	option: { id: string; name: string }; // Genre data with ID and name
-	handleGenreClick: (genreId: string) => void; // Callback for click events
-	isSelected: boolean; // Indicates if the genre is currently selected
+	option: { id: string; name: string };
+	handleGenreClick: (genreId: string) => void;
+	isSelected: boolean;
+	offset: number; // Distance from the aisle, -1 to 1, which curves the row
 }
 
-// Functional component for rendering a genre button
 const GenreButton: React.FC<GenreButtonProps> = ({
 	option,
 	handleGenreClick,
 	isSelected,
-}) => {
-	return (
-		<button
-			type='button' // Prevents the default form submission behavior
-			className={`genre-button ${isSelected ? 'selected' : ''}`} // Styling class
-			draggable // Makes the button draggable
-			onDragStart={(e) => {
-				e.dataTransfer.setData('text/plain', option.id); // Handles drag event
-			}}
-			onClick={() => handleGenreClick(option.id)} // Handles click event
-			aria-label={`Select ${option.name} genre`} // Accessibility label for screen readers
-			aria-pressed={isSelected} // Reflects selected state for screen readers
-		>
-			{option.name} {/* Display the genre name */}
-		</button>
-	);
-};
+	offset,
+}) => (
+	<button
+		type='button'
+		className='seat'
+		style={{ '--lift': offset * offset } as React.CSSProperties}
+		onClick={() => handleGenreClick(option.id)}
+		aria-pressed={isSelected}>
+		{isSelected && (
+			<svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'>
+				<path
+					d='M3 8.5l3.4 3.4L13 5'
+					fill='none'
+					stroke='currentColor'
+					strokeWidth='2.6'
+					strokeLinecap='round'
+					strokeLinejoin='round'
+				/>
+			</svg>
+		)}
+		{option.name}
+	</button>
+);
 
 export default GenreButton;

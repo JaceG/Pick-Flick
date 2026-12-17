@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import './LoginForm.css';
+import { Link } from 'react-router-dom';
 import InputField from '../../../InputField/InputField';
 
 interface LoginFormProps {
@@ -12,7 +11,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
 	const [username, setUsername] = useState('');
 	const [password, setPassword] = useState('');
 	const [error, setError] = useState<string | null>(null);
-	const navigate = useNavigate(); // Initialize the useNavigate hook
 
 	// Set the API base URL dynamically based on the environment
 	const API_BASE_URL =
@@ -25,7 +23,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
 		setError(null);
 
 		try {
-			// Send login request to the backend
 			const response = await axios.post(
 				`${API_BASE_URL}/api/users/login`,
 				{
@@ -34,60 +31,52 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
 				}
 			);
 
-			console.log('API Response:', response.data); // Debugging the response
-
-			// Extract token from the response
 			const token = response.data.data.token; // Match the backend structure
-			console.log('Extracted Token:', token);
-
 			if (!token) {
 				throw new Error('No token provided in the response');
 			}
 
-			// Save token to localStorage
 			localStorage.setItem('token', token);
-			console.log('Token saved to LocalStorage:', token);
-
-			// Trigger login callback and navigate to home page
 			onLogin();
-			navigate('/');
-		} catch (err: any) {
-			console.error('Login Error:', err); // Debugging
+		} catch (err) {
 			setError(
-				err.response?.data?.message || 'An error occurred during login'
+				(axios.isAxiosError(err) && err.response?.data?.message) ||
+					'We couldn’t log you in. Try again in a moment.'
 			);
 		}
 	};
 
 	return (
-		<div className='login-form-container'>
-			<form className='login-form' onSubmit={handleLogin}>
-				{error && <p className='error-message'>{error}</p>}
-				<div className='form-group'>
-					<InputField
-						id='username'
-						type='text'
-						value={username}
-						label='Username'
-						placeholder='Enter your username'
-						onChange={(e) => setUsername(e.target.value)}
-					/>
-				</div>
-				<div className='form-group'>
-					<InputField
-						id='password'
-						type='password'
-						value={password}
-						label='Password'
-						placeholder='Enter your password'
-						onChange={(e) => setPassword(e.target.value)}
-					/>
-				</div>
-				<button type='submit' className='submit-button'>
-					Login
+		<form className='ticket lobby__ticket' onSubmit={handleLogin}>
+			<div className='ticket__body'>
+				<h1>Log in</h1>
+				<InputField
+					id='username'
+					type='text'
+					value={username}
+					label='Username'
+					autoComplete='username'
+					onChange={(e) => setUsername(e.target.value)}
+				/>
+				<InputField
+					id='password'
+					type='password'
+					value={password}
+					label='Password'
+					autoComplete='current-password'
+					error={error}
+					onChange={(e) => setPassword(e.target.value)}
+				/>
+			</div>
+			<div className='ticket__stub'>
+				<button type='submit' className='button button--large'>
+					Log in
 				</button>
-			</form>
-		</div>
+				<p>
+					New here? <Link to='/auth/register'>Register</Link>
+				</p>
+			</div>
+		</form>
 	);
 };
 

@@ -1,129 +1,46 @@
 import React from 'react';
-import './SavedMovies.css';
-
-interface Movie {
-	movieId: string;
-	title: string;
-	poster?: string;
-	genres: string[];
-	releaseYear?: string;
-	synopsis?: string;
-	runtime?: number;
-	cast?: string[];
-	directors?: string[];
-	producers?: string[];
-	streaming?: {
-		link: string;
-		service: {
-			imageSet: {
-				lightThemeImage: string;
-				darkThemeImage: string;
-			};
-		};
-	}[];
-}
+import MovieList from '../MovieList/MovieList';
+import MovieTicket from '../MovieTicket/MovieTicket';
+import { Movie } from '../../types/Movie';
 
 interface SavedMoviesProps {
-	movies: Movie[];
+	movies: Movie[] | null; // null until they load
+	failed: boolean;
 	onMarkAsWatched: (movie: Movie) => void;
 	onDeleteMovie: (movieId: string) => void;
 }
 
 const SavedMovies: React.FC<SavedMoviesProps> = ({
 	movies,
+	failed,
 	onMarkAsWatched,
 	onDeleteMovie,
-}) => {
-	// Helper function to get the appropriate streaming image based on theme
-	const getStreamingImage = (imageSet: {
-		lightThemeImage: string;
-		darkThemeImage: string;
-	}) => {
-		const prefersDarkScheme = window.matchMedia(
-			'(prefers-color-scheme: dark)'
-		).matches;
-		return prefersDarkScheme
-			? imageSet.darkThemeImage
-			: imageSet.lightThemeImage;
-	};
-
-	const handleMarkAsWatched = (movie: Movie) => {
-		onMarkAsWatched(movie);
-	};
-
-	return (
-		<div>
-			<h1>Saved Movies</h1>
-			{movies.length === 0 ? (
-				<p>No saved movies found.</p>
-			) : (
-				<ul>
-					{movies.map((movie) => (
-						<li key={movie.movieId} className='movie-item'>
-							<h2>{movie.title}</h2>
-							<img
-								src={movie.poster}
-								alt={`Poster of ${movie.title}`}
-								className='movie-poster'
-							/>
-							<p>
-								<strong>Genres:</strong>{' '}
-								{movie.genres?.join(', ') || 'N/A'}
-							</p>
-							<p>
-								<strong>Release Year:</strong>{' '}
-								{movie.releaseYear || 'N/A'}
-							</p>
-							<div className='movie-streaming'>
-								<p>
-									<strong>Streaming Options:</strong>
-								</p>
-								{movie.streaming &&
-								movie.streaming.length > 0 ? (
-									<ul>
-										{movie.streaming.map(
-											(option, index) => (
-												<li key={index}>
-													<a
-														href={option.link}
-														target='_blank'
-														rel='noopener noreferrer'>
-														<img
-															src={getStreamingImage(
-																option.service
-																	.imageSet
-															)}
-															alt={`Streaming option ${
-																index + 1
-															}`}
-														/>
-													</a>
-												</li>
-											)
-										)}
-									</ul>
-								) : (
-									<p>No streaming options available.</p>
-								)}
-							</div>
-							<div className='movie-actions'>
-								<button
-									onClick={() => handleMarkAsWatched(movie)}
-									className='mark-as-watched'>
-									Mark as Watched
-								</button>
-								<button
-									onClick={() => onDeleteMovie(movie.movieId)}
-									className='remove'>
-									Remove
-								</button>
-							</div>
-						</li>
-					))}
-				</ul>
-			)}
-		</div>
-	);
-};
+}) => (
+	<MovieList
+		title='Saved movies'
+		count={movies?.length}
+		failed={failed}
+		emptyTitle='No saved movies yet'
+		emptyText='When you find one you like, save it. Its ticket will wait for you here.'>
+		{movies?.map((movie) => (
+			<MovieTicket key={movie.movieId} movie={movie}>
+				<button
+					type='button'
+					className='button'
+					aria-label={`Watched it: ${movie.title}`}
+					onClick={() => onMarkAsWatched(movie)}>
+					Watched it
+				</button>
+				<button
+					type='button'
+					className='button button--outline'
+					aria-label={`Remove ${movie.title}`}
+					onClick={() => onDeleteMovie(movie.movieId)}>
+					Remove
+				</button>
+			</MovieTicket>
+		))}
+	</MovieList>
+);
 
 export default SavedMovies;

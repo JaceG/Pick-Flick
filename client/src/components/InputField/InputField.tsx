@@ -1,11 +1,13 @@
 import React from 'react';
+import './InputField.css';
 
 interface InputFieldProps {
 	id: string;
 	type: string;
 	value: string;
 	label: string;
-	placeholder?: string;
+	autoComplete: string;
+	error?: string | null;
 	onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -14,22 +16,27 @@ const InputField: React.FC<InputFieldProps> = ({
 	type,
 	value,
 	label,
-	placeholder,
+	autoComplete,
+	error,
 	onChange,
-}) => {
-	return (
-		<div className='form-group'>
-			<label htmlFor={id}>{label}</label>
-			<input
-				id={id}
-				type={type}
-				value={value}
-				placeholder={placeholder}
-				onChange={onChange}
-				className='input-field'
-			/>
-		</div>
-	);
-};
+}) => (
+	<div className='field'>
+		<label htmlFor={id}>{label}</label>
+		<input
+			id={id}
+			type={type}
+			value={value}
+			autoComplete={autoComplete}
+			aria-invalid={!!error}
+			aria-describedby={error ? `${id}-error` : undefined}
+			onChange={onChange}
+		/>
+		{error && (
+			<p id={`${id}-error`} className='form-error' role='alert'>
+				{error}
+			</p>
+		)}
+	</div>
+);
 
 export default InputField;

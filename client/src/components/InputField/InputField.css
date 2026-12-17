@@ -1,0 +1,28 @@
+.field {
+	display: grid;
+	gap: 7px;
+}
+
+.field label {
+	font-weight: 700;
+}
+
+.field input {
+	width: 100%;
+	padding: 12px 16px;
+	border: 1.5px solid var(--rose);
+	border-radius: 8px;
+	background: var(--on-crimson);
+	color: var(--plum);
+	font: inherit;
+}
+
+.field input:focus-visible {
+	border-color: var(--plum);
+	outline: 2px solid var(--plum);
+	outline-offset: 0;
+}
+
+.field input[aria-invalid='true'] {
+	border: 3px solid var(--crimson);
+}

@@ -1,189 +1,173 @@
-:root {
-  /* Light mode variables */
-  --background-color: #ffffff;
-  --text-color: #000000;
-  --border-color: #ccc;
+.feature {
+	box-shadow: 0 20px 140px rgb(255 140 153 / 0.4);
+	animation: fade 0.6s 0.8s ease-out backwards;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Dark mode variables */
-    --background-color: #121212;
-    --text-color: #ffffff;
-    --border-color: #444;
-  }
+.feature img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 
-/* Apply the variables */
-body {
-  background-color: var(--background-color);
-  color: var(--text-color);
+.feature .feature__poster {
+	background: var(--dark);
+	object-fit: contain;
 }
 
-/* Container for movie details */
-.movie-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 20px;
-  text-align: center; /* Center text */
+.result {
+	--stub: 310px;
+	width: min(1100px, 100% - 40px);
+	margin: 24px auto 40px;
+	animation: rise 0.8s 1.3s ease-out backwards;
 }
 
-/* Movie poster styles */
-.movie-poster {
-  width: 100%;
-  max-width: 500px;
-  border-radius: 10px;
-  margin-bottom: 30px; /* Increased margin-bottom */
+.result .ticket__body {
+	display: grid;
+	grid-template-columns: 108px 1fr;
+	align-content: start;
+	gap: 16px;
+	padding: 18px;
 }
 
-/* Movie details container */
-.movie-details {
-  width: 100%;
-  max-width: 600px;
-  text-align: center; /* Center text */
-  margin-bottom: 30px; /* Increased margin-bottom */
+.result .ticket__body > img {
+	width: 100%;
+	aspect-ratio: 2 / 3;
+	object-fit: cover;
 }
 
-/* Button container */
-.button-container {
-  display: flex;
-  justify-content: center;
-  margin: 30px 0; /* Increased margin */
-  flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+.result h1 {
+	font-size: clamp(26px, 9vw, 36px);
+	overflow-wrap: break-word;
+	hyphens: auto;
+	outline: none; /* Focused by script only, never by tabbing */
 }
 
-/* Individual button styles */
-.button {
-  padding: 15px 20px; /* Increased padding */
-  font-size: 18px; /* Increased font size */
-  background-color: #256150;
-  color: white;
-  border: 3px solid #ccc;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s, color 0.3s;
-  text-align: center;
-  margin: 5px; /* Adjusted margin for better spacing */
+.result__title {
+	min-width: 0;
 }
 
-/* Hover effect for buttons */
-.button:hover {
-  background-color: #1e4e3e;
+.result .ticket__facts {
+	margin-top: 6px;
 }
 
-/* Active state for buttons */
-.button:active {
-  opacity: 0.8;
+.result__story {
+	grid-column: 1 / -1;
 }
 
-/* Disabled state for buttons */
-.button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.result dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 16px;
+	margin-top: 18px;
 }
 
-/* Movie title styles */
-.movie-title {
-  font-size: 32px; /* Increased font size */
-  margin-bottom: 20px; /* Increased margin-bottom */
+.result dt {
+	color: var(--rose);
 }
 
-/* Movie meta information */
-.movie-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: center; /* Center items */
-  margin-bottom: 20px; /* Increased margin-bottom */
+.result dd {
+	font-weight: 600;
 }
 
-/* Movie genres */
-.movie-genres {
-  margin-bottom: 10px; /* Increased margin-bottom */
+.result .ticket__stub {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 22px 18px 18px;
 }
 
-/* Movie release year */
-.movie-release {
-  margin-bottom: 10px; /* Increased margin-bottom */
+.result__actions {
+	display: grid;
+	gap: 10px;
 }
 
-/* Movie language */
-.movie-language {
-  margin-bottom: 10px; /* Increased margin-bottom */
+.result__actions .link-button {
+	justify-self: center;
 }
 
-/* Movie runtime */
-.movie-runtime {
-  margin-bottom: 20px; /* Increased margin-bottom */
+/* On phones the film fills the width */
+.hall--feature .screen {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	margin-top: -20px;
 }
 
-/* Movie synopsis */
-.movie-synopsis {
-  margin-bottom: 20px; /* Increased margin-bottom */
-  font-size: 20px; /* Increased font size */
+@media (min-width: 700px) {
+	.result .ticket__body {
+		grid-template-columns: 246px 1fr;
+		grid-template-rows: auto 1fr;
+		gap: 10px 30px;
+		padding: 28px;
+	}
+
+	.result .ticket__body > img {
+		grid-row: 1 / 3;
+	}
+
+	.result__story {
+		grid-column: 2;
+	}
+
+	.result__story > p {
+		font-size: 20px;
+		font-weight: 500;
+		line-height: 1.45;
+	}
+
+	.result .ticket__stub {
+		padding: 28px 30px;
+	}
+
+	.result .streaming ul {
+		display: grid;
+	}
+
+	.result .streaming li {
+		border-bottom: 1.5px solid var(--ticket-line);
+	}
+
+	.result .streaming a {
+		display: block;
+		padding: 6px 0;
+		font-size: 22px;
+		text-decoration: none;
+	}
+
+	.result .streaming a:hover {
+		text-decoration: underline;
+	}
 }
 
-/* Movie credits */
-.movie-credits {
-  margin-bottom: 20px; /* Increased margin-bottom */
-  font-size: 20px; /* Increased font size */
-  text-align: left;
+@media (min-width: 700px) and (max-width: 1099px) {
+	.result {
+		--stub: 230px;
+	}
+
+	.result .ticket__body {
+		grid-template-columns: 150px 1fr;
+	}
+
+	.result .ticket__stub {
+		padding: 28px 20px;
+	}
 }
 
-/* Movie IMDb ID */
-.movie-imdb {
-  margin-bottom: 20px; /* Increased margin-bottom */
-  font-size: 20px; /* Increased font size */
-}
+@media (min-width: 1100px) {
+	.result h1 {
+		font-size: 60px;
+	}
 
-/* Movie streaming options */
-.movie-streaming {
-  margin-bottom: 20px; /* Increased margin-bottom */
-  font-size: 20px; /* Increased font size */
-}
+	.hall--feature .screen {
+		width: calc(var(--stage) * 0.4845);
+		height: calc(var(--stage) * 0.263);
+		aspect-ratio: auto;
+		margin-top: 0;
+	}
 
-/* Streaming image styles */
-.streaming-image {
-  width: 200px;
-  margin-bottom: 20px; /* Added margin-bottom */
-}
-
-/* Media queries for responsiveness */
-@media (max-width: 768px) {
-  .movie-title {
-    font-size: 28px;
-  }
-
-  .movie-meta, .movie-runtime, .movie-synopsis, .movie-credits, .movie-imdb, .movie-streaming {
-    font-size: 18px;
-  }
-
-  .button {
-    font-size: 16px;
-    padding: 10px 15px;
-  }
-
-  .streaming-image {
-    width: 150px;
-  }
-}
-
-@media (max-width: 480px) {
-  .movie-title {
-    font-size: 24px;
-  }
-
-  .movie-meta, .movie-runtime, .movie-synopsis, .movie-credits, .movie-imdb, .movie-streaming {
-    font-size: 16px;
-  }
-
-  .button {
-    font-size: 14px;
-    padding: 8px 12px;
-  }
-
-  .streaming-image {
-    width: 100px;
-  }
+	.result {
+		margin-top: 45px;
+	}
 }

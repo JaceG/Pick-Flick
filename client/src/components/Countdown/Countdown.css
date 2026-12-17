@@ -1,0 +1,91 @@
+@property --sweep {
+	syntax: '<angle>';
+	inherits: false;
+	initial-value: 0deg;
+}
+
+.countdown {
+	display: grid;
+	place-items: center;
+	background: #d9c9c1;
+	color: var(--plum);
+	font: 400 calc(var(--stage) * 0.15) / 1 var(--display);
+}
+
+.countdown > * {
+	grid-area: 1 / 1;
+}
+
+.countdown__sweep {
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(currentColor 0 0) center / 100% 3px no-repeat,
+		linear-gradient(currentColor 0 0) center / 3px 100% no-repeat,
+		conic-gradient(#b59c95 var(--sweep), transparent 0);
+	animation: sweep 1s linear infinite;
+}
+
+.countdown__rings {
+	height: 84%;
+	aspect-ratio: 1;
+	border: calc(var(--stage) * 0.0055) solid var(--on-crimson);
+	border-radius: 50%;
+	outline: calc(var(--stage) * 0.003) solid var(--on-crimson);
+	outline-offset: calc(var(--stage) * -0.021);
+}
+
+.countdown span {
+	opacity: 0;
+	animation: count 3s step-end infinite;
+}
+
+.countdown span:nth-of-type(2) {
+	animation-delay: 1s;
+}
+
+.countdown span:nth-of-type(3) {
+	animation-delay: 2s;
+}
+
+.countdown__text {
+	padding: 72px 20px;
+	color: var(--cream);
+	text-align: center;
+}
+
+.countdown__text p {
+	margin-top: 8px;
+	color: var(--muted);
+	font-size: 20px;
+	font-weight: 500;
+}
+
+@keyframes sweep {
+	to {
+		--sweep: 360deg;
+	}
+}
+
+@keyframes count {
+	0% {
+		opacity: 1;
+	}
+	33.333% {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.countdown__sweep {
+		--sweep: 120deg;
+		animation: none;
+	}
+
+	.countdown span {
+		animation: none;
+	}
+
+	.countdown span:first-of-type {
+		opacity: 1;
+	}
+}

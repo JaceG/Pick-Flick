@@ -1,165 +1,159 @@
-/* Reset styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-/* Define CSS variables for light and dark modes */
-:root {
-  --background-color-light: #ffffff;
-  --background-color-dark: #1c1c1c;
-  --text-color-light: #000000;
-  --text-color-dark: #d9d9d9;
-  --button-background-light: #256150;
-  --button-background-dark: #3a3a3a;
-  --button-text-light: #ffffff;
-  --button-text-dark: #d9d9d9;
-  --button-border-light: #ffffff;
-  --button-border-dark: #d9d9d9;
-}
-
-/* Root element styles */
-#root {
-  display: flex; /* Use flexbox layout */
-  justify-content: center; /* Center content horizontally */
-  align-items: center; /* Center content vertically */
-  height: 100vh; /* Full viewport height */
-  margin: 0; /* Remove default margin */
-}
-
-/* General styles for the app container */
 .app {
-  font-family: Arial, sans-serif; /* Set font family */
-  text-align: center; /* Center text */
-  padding: 40px; /* Increase padding */
-  height: 100%; /* Full height */
-  margin: auto; /* Default width */
-  display: flex; /* Use flexbox layout */
-  flex-direction: column; /* Arrange children in a column */
-  justify-content: flex-start; /* Align items to the top */
-  align-items: center; /* Center content horizontally */
-  box-sizing: border-box; /* Ensure padding is included in the width/height */
-  overflow: auto; /* Allow scrolling if content overflows */
-  width: 100%;
-  background-image: url('./assets/Theater1.jpg');
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
+	--nav: 64px;
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+	overflow-x: clip;
 }
 
-.content {
-  max-width: 1000px;
-  background-color: var(--background-color-light);
-  padding: 48px; /* Increase padding */
-  border-radius: 16px;
-  color: var(--text-color-light);
-  margin-bottom: 40px; /* Add margin below the content */
+.app-header {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: var(--nav);
+	padding: 0 20px;
+	color: var(--cream);
 }
 
-.find-movie-button {
-  padding: 15px 20px; /* Increase padding for the button */
-  font-size: 18px; /* Increase font size */
-  background-color: var(--button-background-light); /* Green background */
-  color: var(--button-text-light); /* White text color */
-  border: 2px solid var(--button-border-light); /* White outline */
-  border-radius: 5px; /* Rounded corners */
-  cursor: pointer; /* Pointer cursor on hover */
-  text-align: center; /* Center the button text */
-  transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
-  margin-bottom: 30px; /* Increase margin below the button */
+.logo {
+	font: 400 30px/1.2 var(--display);
+	white-space: nowrap;
 }
 
-nav {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap; /* Allow items to wrap to the next line */
-  justify-content: center; /* Center items horizontally */
-  margin-bottom: 30px; /* Add margin below the nav */
+.app-header nav {
+	display: flex;
+	gap: 14px;
 }
 
-nav > :not(:first-child) {
-  margin-left: 24px; /* Increase space between nav items */
+.app-header nav a,
+.app-header nav button {
+	padding: 10px 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: 700 16px/1.45 var(--body);
+	white-space: nowrap;
+	cursor: pointer;
 }
 
-/* Navbar button styles */
-.nav-button, .back-button, .logout-button {
-  padding: 10px 20px; /* Add padding */
-  font-size: 16px; /* Set font size */
-  background-color: var(--button-background-light); /* Button background color */
-  color: var(--button-text-light); /* Button text color */
-  border: 2px solid var(--button-border-light); /* Button border color */
-  border-radius: 5px; /* Rounded corners */
-  cursor: pointer; /* Pointer cursor on hover */
-  text-align: center; /* Center the button text */
-  transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
-  margin: 5px; /* Add margin for spacing */
+.app-header nav a.active,
+.app-header nav a:hover,
+.app-header nav button:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 6px;
 }
 
-.nav-button:hover, .back-button:hover, .logout-button:hover {
-  background-color: var(--button-background-light); /* Hover background color */
-  transform: scale(1.05); /* Slightly enlarge on hover */
+/* The auditorium. --stage is the photo's width, and everything that sits on
+   its blank screen is sized from it: the screen starts 5.82% of that width
+   down, and is 48.45% wide and 26.3% tall. */
+.hall {
+	--stage: min(194vw, 1650px);
+	--stage-top: 44px;
+	position: relative;
+	isolation: isolate;
+	flex: 1;
+	padding-top: calc(var(--stage-top) + var(--stage) * 0.0582 - var(--nav));
 }
 
-.logged-in-icon {
-  margin: 10px;
+.hall::before,
+.hall::after {
+	content: '';
+	position: absolute;
+	top: calc(var(--stage-top) - var(--nav));
+	left: 50%;
+	z-index: -2;
+	width: var(--stage);
+	aspect-ratio: 2720 / 1530;
+	transform: translateX(-50%);
+	background: url('./assets/auditorium.webp') center / cover;
 }
 
-/* Responsive styles for smaller screens */
-@media (max-width: 600px) {
-  .app {
-    padding: 20px; /* Increase padding */
-    width: 100%; /* Use full screen width */
-  }
-
-  .find-movie-button {
-    font-size: 16px; /* Adjust font size for smaller screens */
-    padding: 12px 16px; /* Adjust padding for smaller screens */
-  }
-
-  nav {
-    flex-direction: column; /* Stack nav items vertically */
-  }
-
-  .nav-button, .back-button, .logout-button {
-    width: 100%; /* Make buttons full width */
-    margin: 10px 0; /* Add vertical margin */
-  }
+/* Fades the photo's own seats and edges out */
+.hall::after {
+	width: max(100vw, var(--stage));
+	height: calc(var(--stage) * 0.5625 + 2px);
+	aspect-ratio: auto;
+	background: linear-gradient(rgb(27 5 9 / 0.75), transparent 11%),
+		linear-gradient(
+			transparent 58%,
+			rgb(27 5 9 / 0.85) 68%,
+			var(--aisle) 100%
+		);
 }
 
-/* Remove hover effects on mobile */
-@media (hover: none) {
-  .find-movie-button:hover, .nav-button:hover, .back-button:hover, .logout-button:hover {
-    background-color: var(--button-background-light); /* Keep original background color */
-    transform: none; /* Remove transform effect */
-  }
+.hall--dark::after {
+	background-color: rgb(20 6 10 / 0.6);
+	animation: lights-down 0.8s ease-in-out backwards;
 }
 
-/* Dark mode styles */
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: var(--background-color-dark);
-    color: var(--text-color-dark);
-  }
+/* The lights are already down when the movie arrives */
+.hall--feature::after {
+	animation: none;
+}
 
-  .content {
-    background-color: var(--background-color-dark);
-    color: var(--text-color-dark);
-  }
+.screen {
+	width: calc(var(--stage) * 0.4845);
+	height: calc(var(--stage) * 0.263);
+	margin: 0 auto;
+	overflow: hidden;
+}
 
-  .find-movie-button {
-    background-color: var(--button-background-dark);
-    color: var(--button-text-dark);
-    border: 2px solid var(--button-border-dark);
-  }
+@media (min-width: 1100px) {
+	.app {
+		--nav: 98px;
+	}
 
-  .nav-button, .back-button, .logout-button {
-    background-color: var(--button-background-dark);
-    color: var(--button-text-dark);
-    border: 2px solid var(--button-border-dark);
-  }
+	.app-header {
+		padding: 0 44px;
+	}
 
-  .nav-button:hover, .back-button:hover, .logout-button:hover {
-    background-color: var(--button-background-dark);
-  }
+	.logo {
+		font-size: 44px;
+	}
+
+	.app-header nav {
+		gap: 32px;
+	}
+
+	.app-header nav a,
+	.app-header nav button {
+		font-size: 18px;
+	}
+
+	.hall {
+		--stage: max(1650px, 100vw);
+		--stage-top: 0px;
+	}
+}
+
+@keyframes lights-down {
+	from {
+		background-color: transparent;
+	}
+}
+
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(120px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0s !important;
+		transition: none !important;
+	}
 }

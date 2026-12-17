@@ -1,0 +1,30 @@
+.streaming p {
+	color: var(--rose);
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.streaming ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 16px;
+}
+
+.streaming a {
+	display: inline-block;
+	padding: 4px 0;
+	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-color: var(--ticket-line);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+
+.streaming a:hover {
+	text-decoration-color: currentColor;
+}
+
+.streaming img {
+	display: block;
+	height: 22px;
+}

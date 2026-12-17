@@ -1,18 +1,119 @@
-.auth-page {
-    text-align: center;
-    padding: 20px;
-  }
-  
-  .toggle-link {
-    background: none;
-    border: none;
-    color: #007bff;
-    cursor: pointer;
-    text-decoration: underline;
-    font-size: 14px;
-  }
-  
-  .toggle-link:hover {
-    color: #0056b3;
-  }
-  
+/* The box office: the log in and register forms, and empty lists */
+.lobby {
+	position: relative;
+	isolation: isolate;
+	flex: 1;
+	padding: 24px 20px 48px;
+}
+
+.lobby::before {
+	content: '';
+	position: absolute;
+	inset: calc(var(--nav) * -1) 0 0;
+	z-index: -1;
+	background: linear-gradient(rgb(27 5 9 / 0.72), rgb(27 5 9 / 0.45) 35%, rgb(27 5 9 / 0.75)),
+		url('../../../assets/lobby.webp') 50% 0 / auto 951px no-repeat;
+}
+
+.lobby--dark::before {
+	background: linear-gradient(rgb(27 5 9 / 0.72), rgb(27 5 9 / 0.9) 380px, var(--aisle) 700px),
+		url('../../../assets/lobby.webp') 50% -160px / max(1560px, 100%) auto
+			no-repeat;
+}
+
+.lobby__ticket,
+.notice {
+	max-width: 500px;
+	margin: 0 auto;
+}
+
+.lobby__ticket .ticket__body {
+	display: grid;
+	gap: 16px;
+	padding: 20px 18px 32px;
+}
+
+.lobby__ticket .ticket__body > p {
+	font-size: 20px;
+	font-weight: 500;
+}
+
+/* Empty lists: a whole sentence needs a smaller size than "Log in" */
+.lobby__ticket h1:has(+ p) {
+	font-size: 36px;
+}
+
+.lobby__ticket .ticket__stub {
+	display: grid;
+	gap: 14px;
+	padding: 28px 18px 22px;
+	text-align: center;
+}
+
+.lobby__ticket .ticket__stub a:not(.button) {
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.notice {
+	margin-bottom: 16px;
+	padding: 14px 18px;
+	border-radius: 10px;
+	background: var(--alert);
+	color: var(--plum);
+	font-size: 16px;
+	font-weight: 500;
+}
+
+/* These tickets keep their stub at the bottom at every width */
+@media (min-width: 700px) {
+	.ticket.lobby__ticket:not(.ticket--torn) {
+		--notch: 15px;
+		grid-template-columns: 1fr;
+	}
+
+	.ticket.lobby__ticket:not(.ticket--torn) .ticket__body {
+		padding: 26px 40px 34px;
+		border-radius: 14px 14px 0 0;
+		mask-image: radial-gradient(
+				circle var(--notch) at 0 100%,
+				#0000 97%,
+				#000
+			),
+			radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000);
+	}
+
+	.lobby__ticket .ticket__stub {
+		margin: -0.5px 0 0;
+		padding: 30px 40px 24px;
+		border-radius: 0 0 14px 14px;
+		mask-image: radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000),
+			radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000);
+	}
+
+	.lobby__ticket .ticket__stub::before {
+		inset: -1.5px 26px auto;
+		width: auto;
+		height: 3px;
+		background-size: 9px 3px;
+	}
+}
+
+/* Wide enough to show the box office window beside the ticket */
+@media (min-width: 1100px) {
+	.lobby:not(.lobby--dark) {
+		padding: 40px 120px 64px;
+	}
+
+	.lobby:not(.lobby--dark)::before {
+		background-position: 0 0, calc(50% + 320px) -90px;
+		background-size: auto, max(2200px, 150vw) auto;
+	}
+
+	.lobby__ticket,
+	.notice {
+		width: 500px;
+		margin-left: 0;
+	}
+}

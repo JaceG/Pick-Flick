@@ -1,45 +1,37 @@
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import './AuthPage.css';
 import RegistrationForm from '../Registration/RegistrationForm/RegistrationForm';
 import LoginForm from '../Login/LoginForm/LoginForm';
 
 interface AuthPageProps {
-	onLogin: () => void; // Callback function to handle successful login
+	notice: string | null; // Why the visitor was sent to log in
+	onLogin: () => void;
+	onRegister: () => void;
 }
 
-const AuthPage: React.FC<AuthPageProps> = ({ onLogin }) => {
+const AuthPage: React.FC<AuthPageProps> = ({
+	notice,
+	onLogin,
+	onRegister,
+}) => {
 	const { type } = useParams<{ type: string }>(); // Get the `type` parameter from the URL
-	const navigate = useNavigate();
-
-	const isRegistering = type === 'register'; // Determine if we are on the register page
-
-	const handleRedirectToLogin = () => {
-		navigate('/auth/login');
-	};
 
 	return (
-		<div className='auth-page'>
-			{isRegistering ? (
-				<RegistrationForm onRegisterSuccess={handleRedirectToLogin} />
+		<main className='lobby'>
+			{type === 'register' ? (
+				<RegistrationForm onRegisterSuccess={onRegister} />
 			) : (
-				<LoginForm onLogin={onLogin} />
+				<>
+					{notice && (
+						<p className='notice' role='status'>
+							{notice}
+						</p>
+					)}
+					<LoginForm onLogin={onLogin} />
+				</>
 			)}
-			<p>
-				{isRegistering
-					? 'Already have an account?'
-					: "Don't have an account yet?"}{' '}
-				<button
-					className='toggle-link'
-					onClick={() =>
-						navigate(
-							isRegistering ? '/auth/login' : '/auth/register'
-						)
-					}>
-					{isRegistering ? 'Login' : 'Register'}
-				</button>
-			</p>
-		</div>
+		</main>
 	);
 };
 

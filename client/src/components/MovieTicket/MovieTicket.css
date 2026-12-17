@@ -1,0 +1,170 @@
+/* Shared ticket paper: a body and a stub that meet at a perforated edge.
+   Each half cuts its own corners, so the notches follow any height. */
+.ticket {
+	--notch: 15px;
+	display: grid;
+	color: var(--plum);
+	filter: drop-shadow(0 14px 18px rgb(13 0 5 / 0.5));
+}
+
+.ticket__body,
+.ticket__stub {
+	position: relative;
+	background: var(--ticket);
+	mask-composite: intersect;
+}
+
+.ticket__body {
+	border-radius: 14px 14px 0 0;
+	mask-image: radial-gradient(
+			circle var(--notch) at 0 100%,
+			#0000 97%,
+			#000
+		),
+		radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000);
+}
+
+.ticket__stub {
+	margin-top: -0.5px; /* Hides the hairline between the halves */
+	border-radius: 0 0 14px 14px;
+	mask-image: radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000),
+		radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000);
+}
+
+.ticket__stub::before {
+	content: '';
+	position: absolute;
+	inset: -1.5px 26px auto;
+	height: 3px;
+	background: radial-gradient(circle, currentColor 1.3px, #0000 1.7px) 0 0 /
+		9px 3px;
+}
+
+.ticket__facts {
+	color: var(--crimson);
+	font-weight: 700;
+}
+
+.ticket--torn .ticket__body {
+	border-radius: 14px 0 0 14px;
+	mask: none;
+	clip-path: polygon(
+		0 0,
+		calc(100% - 14px) 0,
+		calc(100% - 4px) 9%,
+		calc(100% - 15px) 18%,
+		calc(100% - 2px) 27%,
+		calc(100% - 13px) 37%,
+		calc(100% - 5px) 46%,
+		calc(100% - 18px) 55%,
+		calc(100% - 3px) 64%,
+		calc(100% - 12px) 73%,
+		calc(100% - 6px) 82%,
+		calc(100% - 16px) 91%,
+		calc(100% - 4px) 100%,
+		0 100%
+	);
+}
+
+.movie-ticket .ticket__body {
+	display: grid;
+	grid-template-columns: 92px 1fr;
+	gap: 14px;
+	padding: 14px;
+}
+
+.movie-ticket .ticket__body > img {
+	width: 100%;
+	aspect-ratio: 2 / 3;
+	object-fit: cover;
+}
+
+.movie-ticket__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.movie-ticket h2 {
+	overflow-wrap: break-word;
+	hyphens: auto;
+}
+
+.movie-ticket .streaming,
+.movie-ticket .link-button {
+	margin-top: auto;
+	padding-top: 8px;
+}
+
+.movie-ticket .link-button {
+	align-self: flex-start;
+}
+
+.movie-ticket .ticket__stub {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	padding: 16px 14px 14px;
+}
+
+.movie-ticket .button {
+	padding-inline: 8px;
+	white-space: nowrap;
+}
+
+.ticket--torn .ticket__body {
+	padding-right: 30px;
+}
+
+@media (min-width: 700px) {
+	/* The stub moves to the right-hand side */
+	.ticket:not(.ticket--torn) {
+		--notch: 16px;
+		grid-template-columns: 1fr var(--stub, 180px);
+	}
+
+	.ticket:not(.ticket--torn) .ticket__body {
+		border-radius: 14px 0 0 14px;
+		mask-image: radial-gradient(
+				circle var(--notch) at 100% 0,
+				#0000 97%,
+				#000
+			),
+			radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000);
+	}
+
+	.ticket__stub {
+		margin: 0 0 0 -0.5px;
+		border-radius: 0 14px 14px 0;
+		mask-image: radial-gradient(
+				circle var(--notch) at 0 0,
+				#0000 97%,
+				#000
+			),
+			radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000);
+	}
+
+	.ticket__stub::before {
+		inset: 26px auto 26px -1.5px;
+		width: 3px;
+		height: auto;
+		background-size: 3px 9px;
+	}
+
+	.movie-ticket .ticket__body {
+		grid-template-columns: 125px 1fr;
+		gap: 18px;
+		padding: 16px;
+	}
+
+	.ticket--torn.movie-ticket .ticket__body {
+		grid-template-columns: 101px 1fr;
+		padding-right: 30px;
+	}
+
+	.movie-ticket .ticket__stub {
+		grid-template-columns: 1fr;
+		align-content: center;
+		padding: 16px;
+	}
+}

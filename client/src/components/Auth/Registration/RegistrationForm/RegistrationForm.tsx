@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import './RegistrationForm.css';
-import ErrorMessage from '../../../ErrorMessage/ErrorMessage';
+import { Link } from 'react-router-dom';
 import InputField from '../../../InputField/InputField';
 
 interface RegistrationFormProps {
@@ -16,7 +15,6 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
 	const [password, setPassword] = useState('');
 	const [confirmPassword, setConfirmPassword] = useState('');
 	const [error, setError] = useState<string | null>(null);
-	const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
 	const API_BASE_URL =
 		process.env.NODE_ENV === 'production'
@@ -26,7 +24,6 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setError(null);
-		setSuccessMessage(null);
 
 		if (!username || !email || !password || !confirmPassword) {
 			setError('All fields are required');
@@ -39,73 +36,66 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
 		}
 
 		try {
-			console.log('Sending registration request:', { username, email });
-
-			const response = await axios.post(
-				`${API_BASE_URL}/api/users/register`,
-				{
-					username,
-					email,
-					password,
-				}
-			);
-
-			console.log('Registration response:', response);
-
-			if (response.status === 201) {
-				setSuccessMessage('Registration successful!');
-				onRegisterSuccess();
-			} else {
-				setError('Registration failed. Please try again.');
-			}
-		} catch (err: any) {
-			console.error('Error during registration:', err);
+			await axios.post(`${API_BASE_URL}/api/users/register`, {
+				username,
+				email,
+				password,
+			});
+			onRegisterSuccess();
+		} catch (err) {
 			setError(
-				err.response?.data?.message ||
-					'An error occurred during registration.'
+				(axios.isAxiosError(err) && err.response?.data?.message) ||
+					'We couldn’t register you. Try again in a moment.'
 			);
 		}
 	};
 
 	return (
-		<form className='registration-form' onSubmit={handleSubmit}>
-			{error && <ErrorMessage message={error} />}
-			{successMessage && (
-				<p className='success-message'>{successMessage}</p>
-			)}
-
-			<InputField
-				id='username'
-				label='Username'
-				value={username}
-				type='text'
-				onChange={(e) => setUsername(e.target.value)}
-			/>
-			<InputField
-				id='email'
-				label='Email'
-				value={email}
-				type='email'
-				onChange={(e) => setEmail(e.target.value)}
-			/>
-			<InputField
-				id='password'
-				label='Password'
-				value={password}
-				type='password'
-				onChange={(e) => setPassword(e.target.value)}
-			/>
-			<InputField
-				id='confirmPassword'
-				label='Confirm Password'
-				value={confirmPassword}
-				type='password'
-				onChange={(e) => setConfirmPassword(e.target.value)}
-			/>
-
-			<button type='submit' className='register-button'>
-				Register
-			</button>
+		<form className='ticket lobby__ticket' onSubmit={handleSubmit}>
+			<div className='ticket__body'>
+				<h1>Register</h1>
+				<InputField
+					id='username'
+					label='Username'
+					value={username}
+					type='text'
+					autoComplete='username'
+					onChange={(e) => setUsername(e.target.value)}
+				/>
+				<InputField
+					id='email'
+					label='Email'
+					value={email}
+					type='email'
+					autoComplete='email'
+					onChange={(e) => setEmail(e.target.value)}
+				/>
+				<InputField
+					id='password'
+					label='Password'
+					value={password}
+					type='password'
+					autoComplete='new-password'
+					onChange={(e) => setPassword(e.target.value)}
+				/>
+				<InputField
+					id='confirmPassword'
+					label='Confirm password'
+					value={confirmPassword}
+					type='password'
+					autoComplete='new-password'
+					error={error}
+					onChange={(e) => setConfirmPassword(e.target.value)}
+				/>
+			</div>
+			<div className='ticket__stub'>
+				<button type='submit' className='button button--large'>
+					Register
+				</button>
+				<p>
+					Already have an account? <Link to='/auth/login'>Log in</Link>
+				</p>
+			</div>
 		</form>
 	);
 };

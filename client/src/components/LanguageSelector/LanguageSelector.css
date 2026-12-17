@@ -1,43 +1,45 @@
-/* Language Selector Container */
-.language-selector-container {
-  margin: 20px 0; /* Add vertical margin */
-  text-align: center; /* Center align */
+.language {
+	position: relative;
+	border-bottom: 2px solid var(--screen-line);
 }
 
-.language-selector-container label {
-  font-size: 16px; /* Set font size */
-  font-weight: bold; /* Bold label text */
-  margin-right: 10px; /* Add space between label and dropdown */
+.language label {
+	position: absolute;
+	top: 5px;
+	left: 0;
+	pointer-events: none;
 }
 
-/* Dropdown styles */
-.language-selector-container select {
-  padding: 5px; /* Add padding inside dropdown */
-  font-size: 14px; /* Set font size */
-  color: black; /* Set text color */
-  border: 1px solid #ccc; /* Border styling */
-  border-radius: 5px; /* Rounded corners */
-  background-color: #fff; /* White background */
-  cursor: pointer; /* Pointer cursor */
+/* Fills the whole row, so the label and the value are one target */
+.language select {
+	width: 100%;
+	min-height: 36px;
+	padding: 0 26px 0 100px;
+	border: 0;
+	appearance: none;
+	background: none;
+	color: inherit;
+	font: 700 18px/26px var(--body);
+	text-align: right;
+	text-align-last: right;
+	cursor: pointer;
 }
 
-/* Focus styles for dropdown */
-.language-selector-container select:focus {
-  outline: none; /* Remove default outline */
-  border-color: #2563eb; /* Highlight border on focus */
+.language option {
+	background: var(--on-crimson);
+	color: var(--plum);
 }
 
-/* Mobile styles */
-@media (max-width: 600px) {
-  .language-selector-container {
-    margin-bottom: 40px; /* Add extra bottom margin for mobile */
-  }
-
-  .language-selector-container select {
-    margin-bottom: 20px; /* Add bottom margin to the dropdown */
-  }
-
-  .button-below-dropdown {
-    margin-top: 20px; /* Add top margin to the button */
-  }
+/* Chevron */
+.language::after {
+	content: '';
+	position: absolute;
+	top: 10px;
+	right: 4px;
+	width: 8px;
+	height: 8px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	rotate: 45deg;
+	pointer-events: none;
 }

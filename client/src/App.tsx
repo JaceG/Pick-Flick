@@ -1,488 +1,273 @@
-import React, { useEffect, useState } from 'react';
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import './App.css';
-import GenreButton from './components/GenreButton/GenreButton';
-import SelectedGenres from './components/SelectedGenres/SelectedGenres';
-import YearRangeSlider from './components/YearRangeSlider/YearRangeSlider';
-import RuntimeRangeSlider from './components/RuntimeRangeSlider/RuntimeRangeSlider';
-import LanguageSelector from './components/LanguageSelector/LanguageSelector';
-import MovieDisplay from './components/MovieDisplay/MovieDisplay';
-import Spinner from './components/Spinner/Spinner';
-import ErrorMessage from './components/ErrorMessage/ErrorMessage';
-import AuthPage from './components/Auth/AuthPage/AuthPage';
-import { useMovieState } from './hooks/useMovieState';
-import { genreOptions } from '../constants/genreOptions';
-import AutoLogoutHandler from './utils/AutoLogoutHandler';
-import SavedMovies from './components/SavedMovies/SavedMovies';
-import WatchedMovies from './components/WatchedMovies/WatchedMovies';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+	Link,
+	Navigate,
+	NavLink,
+	Route,
+	Routes,
+	useLocation,
+	useNavigate,
+} from 'react-router-dom';
 import axios from 'axios';
 import hotjar from '@hotjar/browser';
+import './App.css';
+import Picker from './components/Picker/Picker';
+import Countdown from './components/Countdown/Countdown';
+import MovieDisplay from './components/MovieDisplay/MovieDisplay';
+import AuthPage from './components/Auth/AuthPage/AuthPage';
+import SavedMovies from './components/SavedMovies/SavedMovies';
+import WatchedMovies from './components/WatchedMovies/WatchedMovies';
+import AutoLogoutHandler from './utils/AutoLogoutHandler';
+import { useMovieState } from './hooks/useMovieState';
+import { Movie, PickedMovie } from './types/Movie';
 
 const API_BASE_URL =
 	import.meta.env.VITE_API_BASE_URL || window.location.origin;
 
-// Movie type interface
-interface Movie {
-	movieId: string;
-	title: string;
-	poster?: string;
-	genres: string[];
-	releaseYear?: string;
-	synopsis?: string;
-	runtime?: number;
-	cast?: string[];
-	directors?: string[];
-	producers?: string[];
-	streaming?: {
-		link: string;
-		service: {
-			imageSet: {
-				lightThemeImage: string;
-				darkThemeImage: string;
-			};
-		};
-	}[];
-}
+const authHeaders = () => ({
+	headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+});
 
-// WatchedMovie type interface (updated to match the one used in WatchedMovies component)
-interface WatchedMovie {
-	movieId: string;
-	title: string;
-	poster?: string;
-	genres: string[];
-	releaseYear?: string;
-	synopsis?: string;
-	runtime?: number;
-	cast?: string[];
-	directors?: string[];
-	producers?: string[];
-	streaming?: {
-		link: string;
-		service: {
-			imageSet: {
-				lightThemeImage: string;
-				darkThemeImage: string;
-			};
-		};
-	}[];
-}
-
-interface StreamingOption {
-	link?: string;
-	service?: {
-		imageSet?: {
-			lightThemeImage?: string;
-			darkThemeImage?: string;
-		};
-	};
-}
+const isExpiredSession = (err: unknown) =>
+	axios.isAxiosError(err) && err.response?.status === 401;
 
 const App: React.FC = () => {
-	const {
-		movie,
-		loading,
-		error,
-		loggedIn,
-		selectedGenres,
-		yearRange,
-		runtimeRange,
-		selectedLanguage,
-		setLoggedIn,
-		setSelectedGenres,
-		setYearRange,
-		setRuntimeRange,
-		setSelectedLanguage,
-		handleRangeChange,
-		handleFetchMovie,
-	} = useMovieState();
+	const movieState = useMovieState();
+	const { movie, loading, loggedIn, setLoggedIn, handleFetchMovie, clearMovie } =
+		movieState;
 
-	const [savedMovies, setSavedMovies] = useState<Movie[]>([]);
-	const [watchedMovies, setWatchedMovies] = useState<WatchedMovie[]>([]);
+	const [savedMovies, setSavedMovies] = useState<Movie[] | null>(null);
+	const [watchedMovies, setWatchedMovies] = useState<Movie[] | null>(null);
+	const [listsFailed, setListsFailed] = useState(false);
+	const [notice, setNotice] = useState<string | null>(null);
 	const navigate = useNavigate();
-	const location = useLocation();
+	const { pathname } = useLocation();
 
-	// Automatically set theme based on time of day
 	useEffect(() => {
-		// Initialize Hotjar
 		hotjar.init(5320787, 6);
-
-		// Set theme based on time of day
-		const hour = new Date().getHours();
-		const theme = hour >= 7 && hour <= 19 ? 'light' : 'dark';
-		document.documentElement.className = theme;
 	}, []);
 
-	// Set loggedIn state based on token in localStorage
+	const endSession = useCallback(
+		(reason: string | null) => {
+			localStorage.removeItem('token');
+			setLoggedIn(false);
+			setSavedMovies(null);
+			setWatchedMovies(null);
+			setNotice(reason);
+			navigate('/auth/login');
+		},
+		[navigate, setLoggedIn]
+	);
+
+	const handleTimeout = useCallback(
+		() =>
+			endSession('You were logged out after an hour away. Log in to carry on.'),
+		[endSession]
+	);
+
+	const handleExpired = useCallback(
+		() => endSession('Your session ended. Log in to carry on.'),
+		[endSession]
+	);
+
+	// Load the saved and watched movies from the API
 	useEffect(() => {
-		const token = localStorage.getItem('token');
-		if (token) {
-			setLoggedIn(true);
-		}
-	}, [setLoggedIn]);
+		if (!loggedIn) return;
+		let stale = false;
 
-	// Fetch saved movies from the API
-	useEffect(() => {
-		const fetchSavedMovies = async () => {
-			const token = localStorage.getItem('token');
-
-			if (!token) {
-				console.error('No token found. Please log in.');
-				return;
-			}
-
+		const loadLists = async () => {
 			try {
-				const response = await axios.get(
-					`${API_BASE_URL}/api/movies/saved`,
-					{
-						headers: { Authorization: `Bearer ${token}` },
-					}
+				const [saved, watched] = await Promise.all(
+					['saved', 'watched'].map((list) =>
+						axios.get<Movie[]>(
+							`${API_BASE_URL}/api/movies/${list}`,
+							authHeaders()
+						)
+					)
 				);
-				setSavedMovies(response.data);
-			} catch (err: unknown) {
-				if (axios.isAxiosError(err) && err.response) {
-					console.error(
-						err.response.data.message ||
-							'Failed to fetch saved movies.'
-					);
+				if (stale) return;
+				setSavedMovies(saved.data);
+				setWatchedMovies(watched.data);
+				setListsFailed(false);
+			} catch (err) {
+				if (stale) return;
+				if (isExpiredSession(err)) {
+					handleExpired();
 				} else {
-					console.error('An unexpected error occurred.');
+					setListsFailed(true);
 				}
 			}
 		};
 
-		fetchSavedMovies();
-	}, [location]);
-
-	// Fetch watched movies from the API
-	useEffect(() => {
-		const fetchWatchedMovies = async () => {
-			const token = localStorage.getItem('token');
-
-			if (!token) {
-				console.error('No token found. Please log in.');
-				return;
-			}
-
-			try {
-				const response = await axios.get(
-					`${API_BASE_URL}/api/movies/watched`,
-					{
-						headers: { Authorization: `Bearer ${token}` },
-					}
-				);
-				console.log('Watched movies:', response.data);
-				setWatchedMovies(
-					response.data?.map((data: WatchedMovie) => ({
-						movieId: data.movieId,
-						title: data.title,
-						poster: data.poster,
-						genres: data.genres,
-						releaseYear: data.releaseYear,
-						synopsis: data.synopsis,
-						runtime: data.runtime,
-						cast: data.cast,
-						directors: data.directors,
-						producers: data.producers,
-						streaming: data.streaming,
-					}))
-				);
-			} catch (err: unknown) {
-				if (axios.isAxiosError(err) && err.response) {
-					console.error(
-						err.response.data.message ||
-							'Failed to fetch watched movies.'
-					);
-				} else {
-					console.error('An unexpected error occurred.');
-				}
-			}
+		loadLists();
+		return () => {
+			stale = true;
 		};
+	}, [loggedIn, pathname, handleExpired]);
 
-		fetchWatchedMovies();
-	}, [location]);
-
-	const saveWatchedMovies = async (id: string, status: number = 1) => {
-		const token = localStorage.getItem('token');
+	// Returns a message to show when the movie can't be saved
+	const saveMovie = async (picked: PickedMovie): Promise<string | null> => {
 		try {
-			const response = await axios.put(
+			await axios.post(
+				`${API_BASE_URL}/api/movies/save`,
+				{
+					movieId: picked.imdbId,
+					title: picked.title,
+					poster: picked.poster || '',
+					genres: picked.genres,
+					releaseYear: picked.releaseYear || null,
+					synopsis: picked.synopsis || null,
+					runtime: picked.runtime || null,
+					cast: picked.cast || [],
+					directors: picked.directors || [],
+					producers: picked.producers || [],
+					// Keep only what the tickets show
+					streaming: (picked.streaming || []).map(
+						({ link, service }) => ({
+							link,
+							service: {
+								name: service?.name,
+								imageSet: service?.imageSet,
+							},
+						})
+					),
+				},
+				authHeaders()
+			);
+			navigate('/saved-movies');
+			return null;
+		} catch (err) {
+			if (isExpiredSession(err)) {
+				handleExpired();
+				return null;
+			}
+			return (
+				(axios.isAxiosError(err) && err.response?.data?.message) ||
+				'We couldn’t save this movie. Try again in a moment.'
+			);
+		}
+	};
+
+	// Move a movie from the saved list to the watched list
+	const markAsWatched = async (watched: Movie) => {
+		try {
+			await axios.put(
 				`${API_BASE_URL}/api/movies/watched`,
-				{
-					movieId: id,
-					status: status,
-				},
-				{
-					headers: {
-						Authorization: `Bearer ${token}`,
-					},
-				}
+				{ movieId: watched.movieId, status: 1 },
+				authHeaders()
 			);
-
-			console.log('Registration response:', response);
-		} catch (err: unknown) {
-			console.error('Error during registration:', err);
-			alert(
-				err instanceof Error
-					? err.message
-					: 'An error occurred during registration.'
+			setSavedMovies(
+				(prev) =>
+					prev?.filter((m) => m.movieId !== watched.movieId) ?? null
 			);
+			setWatchedMovies((prev) => [...(prev ?? []), watched]);
+		} catch (err) {
+			if (isExpiredSession(err)) handleExpired();
+			else alert('We couldn’t mark this movie as watched. Try again.');
 		}
 	};
 
-	// Add movie to watched list and remove from saved list
-	const addToWatchedMovies = (movie: Movie) => {
-		const watchedMovie: WatchedMovie = {
-			movieId: movie.movieId,
-			title: movie.title,
-			poster: movie.poster || '',
-			genres: movie.genres,
-			releaseYear: movie.releaseYear || 'N/A',
-			synopsis: movie.synopsis,
-			runtime: movie.runtime,
-			cast: movie.cast,
-			directors: movie.directors,
-			producers: movie.producers,
-			streaming: movie.streaming,
-		};
-		setWatchedMovies((prev) => [...prev, watchedMovie]);
-		setSavedMovies((prev) =>
-			prev.filter((m) => m.movieId !== movie.movieId)
-		);
-		saveWatchedMovies(movie?.movieId ?? '');
-	};
-
-	// Remove movie from watched list
-	const removeWatchedMovie = (id: string) => {
-		deleteSavedMovie(id, true);
-	};
-
-	// Delete a movie from the saved list
-	const deleteSavedMovie = async (
-		movieId: string,
-		watched: boolean = false
-	) => {
-		const token = localStorage.getItem('token');
-		if (!token) {
-			console.error('No token found. Please log in.');
-			return;
-		}
-
+	const deleteMovie = async (movieId: string) => {
 		try {
-			await axios.delete(`${API_BASE_URL}/api/movies/saved/${movieId}`, {
-				headers: { Authorization: `Bearer ${token}` },
-			});
-
-			if (watched) {
-				setWatchedMovies((prev) =>
-					prev.filter((movie) => (movie?.movieId ?? '') !== movieId)
-				);
-				return;
-			}
-			setSavedMovies((prevMovies) =>
-				prevMovies.filter((movie) => movie.movieId !== movieId)
+			await axios.delete(
+				`${API_BASE_URL}/api/movies/saved/${movieId}`,
+				authHeaders()
 			);
-		} catch (err: unknown) {
-			if (axios.isAxiosError(err) && err.response) {
-				console.error(
-					err.response.data.message || 'Failed to delete movie.'
-				);
-			} else {
-				console.error('An unexpected error occurred.');
-			}
+			const without = (prev: Movie[] | null) =>
+				prev?.filter((m) => m.movieId !== movieId) ?? null;
+			setSavedMovies(without);
+			setWatchedMovies(without);
+		} catch (err) {
+			if (isExpiredSession(err)) handleExpired();
+			else alert('We couldn’t remove this movie. Try again.');
 		}
 	};
 
-	// Transform streaming data (dummy implementation if missing)
-	const transformMovieStreaming = (streaming: StreamingOption[] = []) =>
-		streaming.map((option) => ({
-			link: option.link || '',
-			service: {
-				imageSet: {
-					lightThemeImage:
-						option.service?.imageSet?.lightThemeImage || '',
-					darkThemeImage:
-						option.service?.imageSet?.darkThemeImage || '',
-				},
-			},
-		}));
+	let home = <Picker {...movieState} />;
+	if (loading) {
+		home = <Countdown />;
+	} else if (movie) {
+		home = (
+			<MovieDisplay
+				movie={movie}
+				loggedIn={loggedIn}
+				onSave={saveMovie}
+				onPickAgain={handleFetchMovie}
+				onChangeSeats={clearMovie}
+			/>
+		);
+	}
+
+	const membersOnly = (page: React.ReactNode) =>
+		loggedIn ? page : <Navigate to='/auth/login' replace />;
 
 	return (
 		<div className='app'>
-			{/* AutoLogoutHandler */}
-			<AutoLogoutHandler loggedIn={loggedIn} setLoggedIn={setLoggedIn} />
+			<AutoLogoutHandler loggedIn={loggedIn} onTimeout={handleTimeout} />
 
-			{/* Header */}
-			<div className='content'>
-				<header className='app-header'>
-					<h1>Pick-Flick</h1>
-					<nav>
-						{location.pathname !== '/' && (
-							<button
-								onClick={() => navigate('/')}
-								className='nav-button'>
-								Back to Home
+			<header className='app-header'>
+				<Link to='/' className='logo' onClick={clearMovie}>
+					Pick Flick
+				</Link>
+				<nav>
+					{loggedIn ? (
+						<>
+							<NavLink to='/saved-movies'>Saved</NavLink>
+							<NavLink to='/watched-movies'>Watched</NavLink>
+							<button type='button' onClick={() => endSession(null)}>
+								Log out
 							</button>
-						)}
-						{!loggedIn ? (
-							<>
-								<button
-									onClick={() => navigate('/auth/login')}
-									className='nav-button'>
-									Login
-								</button>
-								<button
-									onClick={() => navigate('/auth/register')}
-									className='nav-button'>
-									Register
-								</button>
-							</>
-						) : (
-							<div className='logged-in-icon'>
-								<span>👤 Logged In</span>
-								<button
-									onClick={() => {
-										setLoggedIn(false);
-										localStorage.removeItem('token');
-										navigate('/auth/login');
-									}}
-									className='nav-button'>
-									Logout
-								</button>
-								<button
-									onClick={() => navigate('/saved-movies')}
-									className='nav-button'>
-									Saved Movies
-								</button>
-								<button
-									onClick={() => navigate('/watched-movies')}
-									className='nav-button'>
-									Watched Movies
-								</button>
-							</div>
-						)}
-					</nav>
-				</header>
+						</>
+					) : (
+						<>
+							<NavLink to='/auth/login'>Log in</NavLink>
+							<NavLink to='/auth/register'>Register</NavLink>
+						</>
+					)}
+				</nav>
+			</header>
 
-				{/* Routes */}
-				<Routes>
-					<Route
-						path='/'
-						element={
-							<>
-								{/* Genre Selection */}
-								<div className='genres-container'>
-									{genreOptions.map((option) => (
-										<GenreButton
-											key={option.id}
-											option={option}
-											handleGenreClick={(genreId) =>
-												setSelectedGenres((prev) =>
-													prev.includes(genreId)
-														? prev.filter(
-																(id) =>
-																	id !==
-																	genreId
-														  )
-														: [...prev, genreId]
-												)
-											}
-											isSelected={selectedGenres.includes(
-												option.id
-											)}
-										/>
-									))}
-								</div>
-								<SelectedGenres
-									selectedGenres={selectedGenres}
-									genreOptions={genreOptions}
-									setSelectedGenres={setSelectedGenres}
-								/>
-								{/* Year Range Slider */}
-								<YearRangeSlider
-									yearRange={yearRange}
-									setYearRange={setYearRange}
-									handleRangeChange={handleRangeChange}
-								/>
-								{/* Runtime Range Slider */}
-								<RuntimeRangeSlider
-									runtimeRange={runtimeRange}
-									setRuntimeRange={setRuntimeRange}
-									handleRangeChange={handleRangeChange}
-								/>
-								{/* Language Selector */}
-								<LanguageSelector
-									selectedLanguage={selectedLanguage}
-									setSelectedLanguage={setSelectedLanguage}
-									languageOptions={[
-										{ code: 'any', name: 'Any' },
-										{ code: 'en', name: 'English' },
-										{ code: 'es', name: 'Spanish' },
-										{ code: 'zh', name: 'Chinese' },
-										{ code: 'fr', name: 'French' },
-										{ code: 'de', name: 'German' },
-										{ code: 'hi', name: 'Hindi' },
-										{ code: 'ar', name: 'Arabic' },
-										{ code: 'ru', name: 'Russian' },
-										{ code: 'pt', name: 'Portuguese' },
-										{ code: 'ja', name: 'Japanese' },
-									]}
-								/>
-								{/* Fetch Movie Button */}
-								{loading ? (
-									<Spinner />
-								) : (
-									<button
-										className='find-movie-button'
-										type='button'
-										onClick={(e) => {
-											e.preventDefault();
-											handleFetchMovie();
-										}}>
-										Find Me a Movie
-									</button>
-								)}
-								{/* Error Message */}
-								{error && <ErrorMessage message={error} />}
-								{/* Movie Display */}
-								{movie && (
-									<MovieDisplay
-										movie={{
-											...movie,
-											streaming: transformMovieStreaming(
-												movie.streaming
-											),
-										}}
-									/>
-								)}
-							</>
-						}
-					/>
-					<Route
-						path='/auth/:type'
-						element={<AuthPage onLogin={() => setLoggedIn(true)} />}
-					/>
-					<Route
-						path='/saved-movies'
-						element={
-							<SavedMovies
-								onMarkAsWatched={(movie: Movie) =>
-									addToWatchedMovies(movie)
-								}
-								movies={savedMovies}
-								onDeleteMovie={deleteSavedMovie}
-							/>
-						}
-					/>
-					<Route
-						path='/watched-movies'
-						element={
-							<WatchedMovies
-								watchedMovies={watchedMovies}
-								removeWatchedMovie={removeWatchedMovie}
-							/>
-						}
-					/>
-				</Routes>
-			</div>
+			<Routes>
+				<Route path='/' element={home} />
+				<Route
+					path='/auth/:type'
+					element={
+						<AuthPage
+							notice={notice}
+							onLogin={() => {
+								setNotice(null);
+								setLoggedIn(true);
+								navigate('/');
+							}}
+							onRegister={() => {
+								setNotice('You’re registered. Log in to start.');
+								navigate('/auth/login');
+							}}
+						/>
+					}
+				/>
+				<Route
+					path='/saved-movies'
+					element={membersOnly(
+						<SavedMovies
+							movies={savedMovies}
+							failed={listsFailed}
+							onMarkAsWatched={markAsWatched}
+							onDeleteMovie={deleteMovie}
+						/>
+					)}
+				/>
+				<Route
+					path='/watched-movies'
+					element={membersOnly(
+						<WatchedMovies
+							watchedMovies={watchedMovies}
+							failed={listsFailed}
+							removeWatchedMovie={deleteMovie}
+						/>
+					)}
+				/>
+			</Routes>
 		</div>
 	);
 };
