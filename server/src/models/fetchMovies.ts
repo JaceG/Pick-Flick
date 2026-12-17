@@ -12,12 +12,16 @@ export const fetchMovies = async (
 				{ params }
 			);
 
-			const { results, total_pages: totalPages } = response.data;
+			const {
+				results,
+				total_pages: totalPages,
+				total_results: totalResults,
+			} = response.data;
 			if (results?.length > 0) {
 				return results;
 			}
-			if (!totalPages) {
-				return []; // Nothing matches these filters
+			if (!totalResults) {
+				return []; // Nothing matches, even if total_pages isn't 0
 			}
 
 			// The page was past the end: pick one that exists (TMDB serves at most 500)

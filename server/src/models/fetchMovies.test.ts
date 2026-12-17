@@ -11,6 +11,7 @@ const stubTmdb = (movies: object[], totalPages: number) => {
 			data: {
 				results: params.page <= totalPages ? movies : [],
 				total_pages: totalPages,
+				total_results: movies.length * totalPages,
 			},
 		};
 	}) as typeof axios.get;
@@ -24,7 +25,7 @@ test('goes back to page 1 when the filters only have one page', async () => {
 });
 
 test('returns nothing after one request when no movie matches', async () => {
-	const pages = stubTmdb([], 0);
+	const pages = stubTmdb([], 1); // An empty search can still report a page
 	assert.deepEqual(await fetchMovies({ page: 300 }), []);
 	assert.equal(pages.length, 1);
 });
