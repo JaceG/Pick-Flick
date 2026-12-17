@@ -268,7 +268,7 @@ export const getRandomMovie = async (req: Request, res: Response) => {
 					});
 				}
 			} catch (error) {
-				console.error('Error in fetchRandomMovie:', error);
+				// Don't log the error itself: axios errors carry the API keys
 				if (error instanceof Error) {
 					throw new Error(`Movie fetch failed: ${error.message}`);
 				} else {
