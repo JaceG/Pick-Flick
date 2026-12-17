@@ -58,8 +58,6 @@ router.post('/register', async (req: Request, res: Response) => {
 router.post('/login', async (req: Request, res: Response) => {
 	const { username, password } = req.body;
 
-	console.log('Login request body:', req.body); // Debugging
-
 	if (!username || !password) {
 		return res.status(400).json({
 			success: false,
@@ -70,7 +68,6 @@ router.post('/login', async (req: Request, res: Response) => {
 	try {
 		// Check if the user exists
 		const user = await User.findOne({ where: { username } });
-		console.log('User found:', user); // Debugging
 
 		if (!user) {
 			return res.status(404).json({
@@ -81,7 +78,6 @@ router.post('/login', async (req: Request, res: Response) => {
 
 		// Verify the password
 		const isPasswordValid = await bcrypt.compare(password, user.password);
-		console.log('Password valid:', isPasswordValid); // Debugging
 
 		if (!isPasswordValid) {
 			return res.status(401).json({
@@ -104,7 +100,6 @@ router.post('/login', async (req: Request, res: Response) => {
 		const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
 			expiresIn: '1h',
 		});
-		console.log('Generated Token:', token); // Debugging
 
 		// Send the token and user info in the response
 		return res.status(200).json({
