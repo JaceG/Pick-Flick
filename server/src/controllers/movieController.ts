@@ -250,6 +250,9 @@ export const getRandomMovie = async (req: Request, res: Response) => {
 						poster: randomMovie.poster_path
 							? `https://image.tmdb.org/t/p/w500${randomMovie.poster_path}`
 							: null,
+						backdrop: randomMovie.backdrop_path
+							? `https://image.tmdb.org/t/p/w1280${randomMovie.backdrop_path}`
+							: null,
 						runtime: movieDetails.data.runtime || 0, // Include runtime
 						cast,
 						directors,
@@ -259,7 +262,10 @@ export const getRandomMovie = async (req: Request, res: Response) => {
 						streaming: options,
 					});
 				} else {
-					throw new Error('No movies found for the given filters.');
+					// Retrying can't help: nothing matches these filters
+					res.status(404).json({
+						error: 'No movies found for the given filters.',
+					});
 				}
 			} catch (error) {
 				console.error('Error in fetchRandomMovie:', error);

@@ -6,40 +6,24 @@ export const fetchMovies = async (
 ): Promise<any[]> => {
 	for (let attempt = 0; attempt < maxRetries; attempt++) {
 		try {
-			// Log the parameters being sent to the API
-			console.log(
-				`TMDB API request parameters (attempt ${attempt + 1}):`,
-				params
-			);
-			debugger;
 			// Make the API request
 			const response = await axios.get(
 				'https://api.themoviedb.org/3/discover/movie',
 				{ params }
 			);
 
-			// Log the response data
-			console.log('TMDB API response:', response?.data);
-
-			// Check if the response contains movie results
-			if (response.data.results && response.data.results.length > 0) {
-				return response.data.results;
+			const { results, total_pages: totalPages } = response.data;
+			if (results?.length > 0) {
+				return results;
+			}
+			if (!totalPages) {
+				return []; // Nothing matches these filters
 			}
 
-			// Handle pagination and retry if no results are found
-			if (response.data.total_pages > 1) {
-				params.page =
-					Math.floor(Math.random() * response.data.total_pages) + 1;
-				console.warn(
-					`No results found on this page. Retrying with page ${params.page}.`
-				);
-			} else {
-				console.warn(
-					'No results found, and no additional pages to fetch.'
-				);
-			}
+			// The page was past the end: pick one that exists (TMDB serves at most 500)
+			params.page =
+				Math.floor(Math.random() * Math.min(totalPages, 500)) + 1;
 		} catch (error) {
-			debugger;
 			// Handle Axios-specific errors
 			if (axios.isAxiosError(error)) {
 				console.error(
@@ -63,9 +47,5 @@ export const fetchMovies = async (
 		}
 	}
 
-	// Return an empty array if all retries fail
-	console.warn(
-		'Failed to fetch movies after maximum retries. Returning an empty array.'
-	);
-	return [];
+	throw new Error('TMDB did not return any movies after maximum retries.');
 };
